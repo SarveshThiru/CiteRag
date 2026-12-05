@@ -1,0 +1,48 @@
+name: citerag
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: citerag
+      POSTGRES_PASSWORD: citerag
+      POSTGRES_DB: citerag
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citerag -d citerag"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      CITERAG_DATABASE_URL: postgresql+asyncpg://citerag:citerag@db:5432/citerag
+      CITERAG_API_KEY_HASHES: ${CITERAG_API_KEY_HASHES:-7e9f8fd111802be56c379d597842e29b2cebd35ff2133d431a49fa556a18704e}
+      CITERAG_AUTH_REQUIRED: "true"
+      CITERAG_GENERATOR_PROVIDER: ${CITERAG_GENERATOR_PROVIDER:-fake}
+      CITERAG_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CITERAG_GEN_MODEL: ${CITERAG_GEN_MODEL:-claude-haiku-4-5}
+      CITERAG_EMBEDDING_CACHE_DIR: /home/app/.cache/embeddings
+      CITERAG_LOG_LEVEL: ${CITERAG_LOG_LEVEL:-INFO}
+      CITERAG_MAX_USD_PER_DAY: ${CITERAG_MAX_USD_PER_DAY:-5.0}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - model-cache:/home/app/.cache
+      - ./eval:/app/eval
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgdata:
+  model-cache:

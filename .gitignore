@@ -1,0 +1,22 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+htmlcov/
+.coverage
+coverage.xml
+coverage.json
+*.egg-info/
+dist/
+build/
+# Generated model/embedding caches
+data/cache/
+# Local scratch
+*.log
+.DS_Store
+# Harness/agent configuration, not project content
+.opencode/

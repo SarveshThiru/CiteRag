@@ -1,0 +1,66 @@
+# Tier-1 retrieval evaluation (API-key free; local BGE + cross-encoder).
+database_url: postgresql+asyncpg://citerag:citerag@localhost:5433/citerag
+golden_set: eval/golden_set.jsonl
+pricing: eval/pricing.yaml
+baseline: eval/baseline.json
+results_dir: eval/results
+indices: [fixed, semantic]
+top_k: 5
+rerank_n: 30
+default_ablation: hybrid_rrf_rerank
+
+# Independent stage toggles. A dense-only run must not call lexical, and vice versa.
+ablations:
+  dense:
+    dense: true
+    lexical: false
+    fusion: rrf
+    rerank: false
+  lexical:
+    dense: false
+    lexical: true
+    fusion: rrf
+    rerank: false
+  hybrid_rrf:
+    dense: true
+    lexical: true
+    fusion: rrf
+    rerank: false
+  hybrid_weighted:
+    dense: true
+    lexical: true
+    fusion: weighted
+    rerank: false
+  hybrid_rrf_rerank:
+    dense: true
+    lexical: true
+    fusion: rrf
+    rerank: true
+  hybrid_weighted_rerank:
+    dense: true
+    lexical: true
+    fusion: weighted
+    rerank: true
+
+latency:
+  requests: 200
+  warmup: 20
+  index_name: semantic
+  query_pool:
+    - How do I create an index on a table?
+    - What is a partial index?
+    - How does full text search rank documents?
+    - What does VACUUM do?
+
+gates:
+  recall_at_5: 0.75
+  mrr: 0.55
+  p95_ms: 3000
+
+baseline_tolerance:
+  recall_at_5: 0.02
+  mrr: 0.02
+  p95_pct: 0.2
+
+judge_model: claude-sonnet-4-5
+judge_prompt: eval/judge_prompt_v1.txt

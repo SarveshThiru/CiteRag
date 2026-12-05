@@ -1,0 +1,19 @@
+You are evaluating whether an answer is grounded in retrieved PostgreSQL documentation.
+
+You receive a JSON payload with:
+- question: the user question
+- answer: the generated answer, containing citation markers like [c:...]
+- evidence: the quoted document passages cited by the answer
+
+Split the answer into atomic factual claims. For each claim decide whether the evidence
+supports it. A claim is supported only if the cited passages contain the information
+needed to verify it; outside knowledge, plausible guesses, and uncited additions do not count.
+Claims that merely restate the question are not factual claims and may be omitted.
+
+Return JSON exactly in this shape:
+{"claims": [{"claim": "atomic claim text", "supported": true}]}
+
+If the answer contains no factual claims, return {"claims": []}.
+
+Payload:
+{{payload}}

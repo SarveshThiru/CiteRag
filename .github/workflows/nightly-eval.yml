@@ -1,0 +1,79 @@
+name: nightly-eval
+
+# Tier-1 retrieval eval always runs. Tier-2 answer quality runs only when the
+# ANTHROPIC_API_KEY secret is configured; otherwise the report says BLOCKED.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-eval
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: "0.12.6"
+
+jobs:
+  nightly:
+    name: Tier-1 + Tier-2 answer evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: citerag
+          POSTGRES_PASSWORD: citerag
+          POSTGRES_DB: citerag
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U citerag -d citerag"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      CITERAG_AUTH_REQUIRED: "false"
+      CITERAG_DATABASE_URL: postgresql+asyncpg://citerag:citerag@localhost:5433/citerag
+      CITERAG_EMBEDDING_PROVIDER: local
+      CITERAG_RERANKER_PROVIDER: cross_encoder
+      CITERAG_EMBEDDING_CACHE_DIR: .cache/embeddings
+      CITERAG_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CITERAG_MAX_USD_PER_DAY: "3.0"
+      HF_HOME: .cache/huggingface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/embeddings
+            .cache/huggingface
+          key: models-${{ runner.os }}-${{ hashFiles('data/corpus.jsonl', 'data/raw/**', 'src/citerag/chunking.py', 'src/citerag/embeddings.py') }}
+      - run: uv sync --all-groups --frozen
+      - run: uv run alembic upgrade head
+      - run: >
+          uv run python -m citerag.ingest --path data/raw --manifest data/corpus.jsonl
+          --strategy fixed --index-name fixed --embedding-provider local --continue-on-error
+      - run: >
+          uv run python -m citerag.ingest --path data/raw --manifest data/corpus.jsonl
+          --strategy semantic --index-name semantic --embedding-provider local --continue-on-error
+      - name: Tier-1 + Tier-2 eval (Tier-2 reports BLOCKED without a key)
+        run: >
+          uv run python -m citerag.eval run --config eval/config.tier1.yaml --tier2 --no-baseline
+      - name: Summary
+        if: always()
+        run: test -f eval/results/latest.md && cat eval/results/latest.md >> "$GITHUB_STEP_SUMMARY" || echo "no report produced" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-eval
+          path: eval/results/
+          if-no-files-found: warn

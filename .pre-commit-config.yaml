@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy --strict src/
+        entry: uv run mypy --strict src/
+        language: system
+        pass_filenames: false
+      - id: unit-tests
+        name: unit tests
+        entry: uv run pytest tests/unit -q
+        language: system
+        pass_filenames: false

@@ -1,0 +1,21 @@
+# Gitleaks config: scan project sources, skip vendored packages, public corpus HTML,
+# generated caches, and local model artifacts. False positives in third-party packages
+# are not our secrets; the public docs corpus contains upstream sample credentials.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vendored, generated, and upstream-public content"
+paths = [
+  '''\.venv/''',
+  '''data/raw/''',
+  '''data/cache/''',
+  '''\.cache/''',
+  '''\.mypy_cache/''',
+  '''\.ruff_cache/''',
+  '''\.pytest_cache/''',
+  '''__pycache__/''',
+  '''coverage\.json''',
+  '''htmlcov/''',
+  '''\.env\.example''',  # explicit demo key/hash for local use, never a real secret
+]
