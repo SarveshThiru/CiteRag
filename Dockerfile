@@ -11,14 +11,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY migrations ./migrations
 COPY alembic.ini ./
 COPY eval ./eval
 COPY data ./data
 COPY docker-entrypoint.sh ./
-RUN uv sync --frozen --no-dev \
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev \
     && chmod +x docker-entrypoint.sh \
     && useradd --create-home --uid 10001 app \
     && mkdir -p /home/app/.cache/embeddings /home/app/.cache/huggingface \
