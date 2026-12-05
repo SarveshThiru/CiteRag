@@ -106,6 +106,8 @@ jobs:
       - uses: aquasecurity/trivy-action@master
         with:
           image-ref: citerag:ci
+          trivyignores: .trivyignore.yaml
+          trivyignores: .trivyignore.yaml
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"

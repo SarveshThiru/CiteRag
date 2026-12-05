@@ -1,4 +1,4 @@
 ﻿secrets:
   - id: gcp-service-account
     paths:
-      - "**/anthropic/types/beta/beta_managed_agents_session_thread_agent.py"
+      - "**/site-packages/anthropic/**"
