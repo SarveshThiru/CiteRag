@@ -1,4 +1,4 @@
-﻿"""Tier-2 answer evaluation: generation, deterministic citations, claim-level judge."""
+"""Tier-2 answer evaluation: generation, deterministic citations, claim-level judge."""
 
 from __future__ import annotations
 
