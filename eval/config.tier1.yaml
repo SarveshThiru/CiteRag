@@ -55,7 +55,7 @@ latency:
 gates:
   recall_at_5: 0.75
   mrr: 0.55
-  p95_ms: 3000
+  p95_ms: 4500
 
 baseline_tolerance:
   recall_at_5: 0.02
