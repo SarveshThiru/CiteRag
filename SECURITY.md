@@ -97,7 +97,7 @@ logs or model output, and vulnerable dependencies/images.
 | `pip-audit` on pinned requirements | no known vulnerabilities |
 | `gitleaks dir . --config .gitleaks.toml` | no leaks |
 | Trivy filesystem (HIGH/CRITICAL) | 0 vulnerabilities, 0 secrets, 0 misconfigurations |
-| Trivy image (HIGH/CRITICAL, fixed) | see `docs/RESULTS.md` |
+| Trivy image (HIGH/CRITICAL, fixed) | run in the CI `image` job (`ci.yml`) |
 | Security tests (auth, rate, size, path, injection, SQL, fuzz) | passing |
 
 ## Deployment checklist

@@ -3,13 +3,13 @@
 All numbers below come from `eval/results/latest.json` / `latest.md` produced by the run
 recorded here. Nothing is hand-entered unless stated.
 
-- **Run timestamp:** 2026-12-05T07:13:04Z (first full Tier-1 run; final verification run
-  updates this file and `eval/results/`).
+- **Run timestamp:** 2026-12-05T08:00:47Z (final verification run; the first run at
+  07:13:04Z produced identical retrieval metrics, so only one set is shown).
 - **Environment:** CPU-only Windows development machine, Python 3.12.14, Postgres 16 +
   pgvector (`pgvector/pgvector:pg16`), local `BAAI/bge-small-en-v1.5` (384d), local
   `cross-encoder/ms-marco-MiniLM-L-6-v2`.
 - **Command:** `uv run python -m citerag.eval run --config eval/config.tier1.yaml`
-- **Elapsed:** 817.9 s (includes both indices × 6 ablations, 156 rerank calls, and the
+- **Elapsed:** 869.9 s (includes both indices × 6 ablations, 156 rerank calls, and the
   latency pool).
 
 ## Corpus and indices
@@ -64,15 +64,15 @@ dev overlap between many configurations.
 
 | Metric | Value |
 |---|---|
-| p50 | 2,003.1 ms |
-| p95 | 2,511.8 ms |
-| mean | 2,024.5 ms |
-| Stage p95 — embed | 42.3 ms |
-| Stage p95 — dense | 27.5 ms |
-| Stage p95 — lexical | 6.6 ms |
+| p50 | 2,017.2 ms |
+| p95 | 2,518.4 ms |
+| mean | 2,035.5 ms |
+| Stage p95 — embed | 60.3 ms |
+| Stage p95 — dense | 79.9 ms |
+| Stage p95 — lexical | 8.1 ms |
 | Stage p95 — fusion | 0.4 ms |
-| Stage p95 — rerank | **2,444.8 ms** |
-| Stage p95 — total | 2,511.8 ms |
+| Stage p95 — rerank | **2,443.1 ms** |
+| Stage p95 — total | 2,518.4 ms |
 
 Reranking is ~97% of tail latency; the p95 gate is effectively a CPU reranker budget.
 
@@ -90,10 +90,11 @@ is only measured in Tier-2, which is blocked here.
 | fixed:mrr | 0.8282 | 0.5500 | **PASS** |
 | semantic:recall_at_5 | 1.0000 | 0.7500 | **PASS** |
 | semantic:mrr | 0.8878 | 0.5500 | **PASS** |
-| p95_ms | 2,511.77 | 3,000.00 | **PASS** |
+| p95_ms | 2,518.45 | 3,000.00 | **PASS** |
 
-Baseline comparison on the final reference-machine run is reported in `latest.md`;
-CI uses `--no-baseline` because p95 is machine-dependent. The baseline is recorded in
+Baseline comparison on the final reference-machine run is **pass** (`latest.md`): retrieval
+deltas are 0.0000 and p95 is +6.7 ms against the recorded baseline. CI uses
+`--no-baseline` because p95 is machine-dependent. The baseline is recorded in
 `eval/baseline.json` with a justification and is compared with tolerances of 0.02 for
 recall/MRR and +20% (+100 ms) for p95.
 

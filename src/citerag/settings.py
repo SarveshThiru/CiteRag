@@ -74,8 +74,10 @@ class Settings(BaseSettings):
     rerank_batch_size: int = 32
 
     # Generation
-    generator_provider: Literal["anthropic", "fake"] = "fake"
+    generator_provider: Literal["anthropic", "nvidia", "fake"] = "fake"
     anthropic_api_key: SecretStr | None = None
+    nvidia_api_key: SecretStr | None = None
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
     gen_model: str = "claude-haiku-4-5"
     generation_max_tokens: int = 512
     generation_timeout_s: float = 30.0
@@ -139,6 +141,8 @@ class Settings(BaseSettings):
             raise ValueError("hosted embeddings need CITERAG_HOSTED_EMBEDDING_API_KEY")
         if self.generator_provider == "anthropic" and not self.anthropic_api_key:
             raise ValueError("anthropic generator needs CITERAG_ANTHROPIC_API_KEY")
+        if self.generator_provider == "nvidia" and not self.nvidia_api_key:
+            raise ValueError("nvidia generator needs CITERAG_NVIDIA_API_KEY")
         return self
 
     @property
@@ -164,5 +168,6 @@ class Settings(BaseSettings):
             self.hosted_embedding_api_key.get_secret_value()
             if self.hosted_embedding_api_key
             else "",
+            self.nvidia_api_key.get_secret_value() if self.nvidia_api_key else "",
         ]
         return tuple(value for value in values if value)

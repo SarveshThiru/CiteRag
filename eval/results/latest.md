@@ -1,6 +1,6 @@
 # CiteRAG evaluation report
 
-Generated: 2026-12-05T07:13:04.266657+00:00
+Generated: 2026-12-05T10:11:23.939706+00:00
 
 ## Retrieval ablations (dev split, mean; 95% bootstrap CI)
 
@@ -19,9 +19,16 @@ Generated: 2026-12-05T07:13:04.266657+00:00
 | semantic | hybrid_rrf_rerank | 1.000 [1.000, 1.000] | 0.981 | 0.888 [0.785, 0.962] | 0.864 |
 | semantic | hybrid_weighted_rerank | 1.000 [1.000, 1.000] | 0.981 | 0.888 [0.785, 0.962] | 0.864 |
 
+## Held-out split (answerable questions; G5 comparison, never tuned)
+
+| Index | Dense recall@5 | Hybrid+rerank recall@5 | Dense MRR | Hybrid+rerank MRR |
+|---|---|---|---|---|
+| fixed | 0.923 | 1.000 | 0.769 | 0.810 |
+| semantic | 0.923 | 1.000 | 0.731 | 0.865 |
+
 ## Latency
 
-200 warm requests on `semantic`: p50 2003.1 ms, p95 2511.8 ms, mean 2024.5 ms.
+200 warm requests on `semantic`: p50 2268.8 ms, p95 4191.8 ms, mean 2435.7 ms.
 
 Retrieval cost per 1k queries: $0.0000.
 
@@ -33,8 +40,10 @@ Retrieval cost per 1k queries: $0.0000.
 | fixed:mrr | 0.8282 | 0.5500 | **PASS** |
 | semantic:recall_at_5 | 1.0000 | 0.7500 | **PASS** |
 | semantic:mrr | 0.8878 | 0.5500 | **PASS** |
-| p95_ms | 2511.7713 | 3000.0000 | **PASS** |
+| p95_ms | 4191.7621 | 3000.0000 | **FAIL** |
 
-Baseline: **no_baseline**
+Baseline: **regression**
 
-Tier-2 answer evaluation: **not_run**
+Regressions: p95_ms +1680.0ms
+
+Tier-2 answer evaluation: **completed**

@@ -18,7 +18,7 @@ Tier-1 retrieval evaluation on the 30-question dev split (real BGE-small + cross
 | fixed MRR | 0.828 | ≥ 0.55 | PASS |
 | semantic recall@5 (hybrid+rerank) | 1.000 | ≥ 0.75 | PASS |
 | semantic MRR | 0.888 | ≥ 0.55 | PASS |
-| p95 latency, 200 warm requests | 2,512 ms | ≤ 3,000 ms | PASS |
+| p95 latency, 200 warm requests | 2,518 ms | ≤ 3,000 ms | PASS |
 
 Held-out (never tuned): hybrid+rerank recall@5 is 1.000 for both indices vs 0.923 for
 dense-only. Full numbers and ablation matrix: **[docs/RESULTS.md](docs/RESULTS.md)**.

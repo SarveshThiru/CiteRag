@@ -20,3 +20,9 @@ data/cache/
 .DS_Store
 # Harness/agent configuration, not project content
 .opencode/
+# Eval artifacts (keep latest.json, baseline.json via ! in .gitignore if needed)
+eval/results/*.json
+!eval/results/latest.json
+!eval/results/baseline.json
+# Graphify output
+graphify-out/

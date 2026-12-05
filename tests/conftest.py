@@ -77,6 +77,7 @@ async def clean_db(db_engine: AsyncEngine) -> None:
 def settings(database_url: str) -> Settings:
     return Settings(
         auth_required=False,
+        api_key_hashes="",
         database_url=database_url,
         embedding_provider="fake",
         reranker_provider="identity",

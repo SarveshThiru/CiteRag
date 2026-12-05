@@ -34,7 +34,7 @@ def test_api_key_authenticator_accepts_correct_key() -> None:
 
 
 def test_api_key_authenticator_disabled_for_tests() -> None:
-    settings = Settings(auth_required=False, embedding_provider="fake")
+    settings = Settings(auth_required=False, api_key_hashes="", embedding_provider="fake")
     assert ApiKeyAuthenticator(settings).authenticate(None) == "anonymous"
 
 

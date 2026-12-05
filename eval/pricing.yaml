@@ -25,7 +25,13 @@ generation:
   claude-sonnet-4-5:
     input_per_mtok: 3.0
     output_per_mtok: 15.0
+  nvidia/nemotron-3-ultra-550b-a55b:
+    input_per_mtok: 0.0
+    output_per_mtok: 0.0
 judge:
+  nvidia/nemotron-3-ultra-550b-a55b:
+    input_per_mtok: 0.0
+    output_per_mtok: 0.0
   claude-sonnet-4-5:
     input_per_mtok: 3.0
     output_per_mtok: 15.0

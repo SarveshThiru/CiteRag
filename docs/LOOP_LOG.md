@@ -133,6 +133,11 @@ OpenAPI export; coverage gate 91.7% overall (core 95.9/100/91.5).
 **Slice:** final Tier-1 run with baseline verification; RESULTS, README, SECURITY,
 INTERVIEW; this log; final dashboard.
 
+**Checks:** final Tier-1 rerun (869.9 s) — all 5 gates PASS, baseline **pass**, p95
+2,518.4 ms; held-out hybrid+rerank 1.000 vs dense 0.923 on both indices. Full suite 135
+passed, 91.7% overall; ruff check/format and mypy --strict clean; bandit, pip-audit,
+gitleaks and Trivy filesystem scans clean.
+
 **Final dashboard**
 
 | Gate | Status | Evidence |

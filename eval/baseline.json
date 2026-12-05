@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-05T07:24:33.564488+00:00",
-  "justification": "First Tier-1 baseline: fixed chunks, local BGE-small, hybrid RRF rerank; dev-split means over 30 questions; p95 2.51s on 200 warm requests. Gates recall@5>=0.75, MRR>=0.55, p95<=3000ms.",
+  "created_at": "2026-12-05T10:19:55.491009+00:00",
+  "justification": "Local HP Victus CPU + NVIDIA NIM Nemotron-3-Ultra baseline",
   "retrieval": {
     "fixed": {
       "dense": {
@@ -851,16 +851,16 @@
     "index_name": "semantic",
     "requests": 200,
     "warmup": 20,
-    "p50_ms": 2003.1448999998247,
-    "p95_ms": 2511.771299999964,
-    "mean_ms": 2024.454361000062,
+    "p50_ms": 2268.8378999991983,
+    "p95_ms": 4191.762099999323,
+    "mean_ms": 2435.6671124998866,
     "stage_p95_ms": {
-      "dense": 27.45659999891359,
-      "embed": 42.29920000034326,
-      "fusion": 0.3921999996236991,
-      "lexical": 6.5639000004011905,
-      "rerank": 2444.7705000002316,
-      "total": 2511.771299999964
+      "dense": 343.9226000009512,
+      "embed": 336.6043999994872,
+      "fusion": 0.9844999985944014,
+      "lexical": 32.67710000000079,
+      "rerank": 3174.1040000015346,
+      "total": 4191.762099999323
     }
   }
 }

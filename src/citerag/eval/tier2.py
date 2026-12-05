@@ -1,8 +1,4 @@
-"""Tier-2 answer evaluation: generation, deterministic citations, claim-level judge.
-
-Honest by construction: without CITERAG_ANTHROPIC_API_KEY the run is reported as
-BLOCKED and no answer-quality number is invented.
-"""
+﻿"""Tier-2 answer evaluation: generation, deterministic citations, claim-level judge."""
 
 from __future__ import annotations
 
@@ -13,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import anthropic
+from openai import AsyncOpenAI
 
 from citerag.answer import AnswerService
 from citerag.eval.runner import EvalConfig, Question, _percentile
@@ -29,16 +26,29 @@ _JSON_BLOCK = re.compile(r"\{.*\}", re.S)
 
 class ClaimJudge:
     def __init__(self, settings: Settings, config: EvalConfig, pricing: PricingTable) -> None:
-        if not settings.anthropic_api_key:
-            raise ValueError("judge requires an Anthropic API key")
-        self._client = anthropic.AsyncAnthropic(
-            api_key=settings.anthropic_api_key.get_secret_value()
-        )
-        self._model = config.judge_model
         self._pricing = pricing
         self._template = (ROOT / config.judge_prompt).read_text(encoding="utf-8")
         self.input_tokens = 0
         self.output_tokens = 0
+
+        if settings.generator_provider == "nvidia" and settings.nvidia_api_key:
+            self._provider = "nvidia"
+            self._model = settings.gen_model
+            self._nv_client = AsyncOpenAI(
+                api_key=settings.nvidia_api_key.get_secret_value(),
+                base_url=settings.nvidia_base_url,
+                timeout=settings.generation_timeout_s,
+            )
+            self._anth_client = None
+        elif settings.anthropic_api_key:
+            self._provider = "anthropic"
+            self._model = config.judge_model
+            self._anth_client = anthropic.AsyncAnthropic(
+                api_key=settings.anthropic_api_key.get_secret_value()
+            )
+            self._nv_client = None
+        else:
+            raise ValueError("judge requires CITERAG_NVIDIA_API_KEY or CITERAG_ANTHROPIC_API_KEY")
 
     async def judge(
         self, *, question: str, answer: str, evidence: list[str]
@@ -49,23 +59,43 @@ class ClaimJudge:
             "evidence": evidence,
         }
         prompt = self._template.replace("{{payload}}", json.dumps(payload, ensure_ascii=False))
-        try:
-            response = await self._client.messages.create(
-                model=self._model,
-                max_tokens=900,
-                extra_body={"temperature": 0.0},
-                system=JUDGE_SYSTEM,
-                messages=[{"role": "user", "content": prompt}],
+        if self._provider == "nvidia" and self._nv_client is not None:
+            try:
+                response = await self._nv_client.chat.completions.create(
+                    model=self._model,
+                    max_tokens=900,
+                    temperature=0.0,
+                    extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+                    messages=[
+                        {"role": "system", "content": JUDGE_SYSTEM},
+                        {"role": "user", "content": prompt},
+                    ],
+                )
+            except Exception as exc:
+                return [], f"judge API error: {type(exc).__name__}"
+            if response.usage:
+                self.input_tokens += response.usage.prompt_tokens
+                self.output_tokens += response.usage.completion_tokens
+            text = response.choices[0].message.content or ""
+        else:
+            assert self._anth_client is not None
+            try:
+                response = await self._anth_client.messages.create(
+                    model=self._model,
+                    max_tokens=900,
+                    extra_body={"temperature": 0.0},
+                    system=JUDGE_SYSTEM,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+            except anthropic.APIError as exc:
+                return [], f"judge API error: {type(exc).__name__}"
+            self.input_tokens += response.usage.input_tokens
+            self.output_tokens += response.usage.output_tokens
+            text = "".join(
+                getattr(block, "text", "")
+                for block in response.content
+                if getattr(block, "type", "") == "text"
             )
-        except anthropic.APIError as exc:
-            return [], f"judge API error: {type(exc).__name__}"
-        self.input_tokens += response.usage.input_tokens
-        self.output_tokens += response.usage.output_tokens
-        text = "".join(
-            getattr(block, "text", "")
-            for block in response.content
-            if getattr(block, "type", "") == "text"
-        )
         match = _JSON_BLOCK.search(text)
         if not match:
             return [], "judge returned no JSON"
@@ -88,7 +118,10 @@ class ClaimJudge:
         return self._pricing.judge_cost(self._model, self.input_tokens, self.output_tokens)
 
     async def aclose(self) -> None:
-        await self._client.close()
+        if self._nv_client is not None:
+            await self._nv_client.close()
+        if self._anth_client is not None:
+            await self._anth_client.close()
 
 
 def _ratio(numerator: int, denominator: int) -> float:
@@ -104,13 +137,21 @@ async def run_tier2(
     retrieval: RetrievalService,
     database: Any,
 ) -> dict[str, Any]:
-    if not settings.anthropic_api_key:
+    if settings.generator_provider == "nvidia":
+        if not settings.nvidia_api_key:
+            return {
+                "status": "blocked",
+                "reason": "CITERAG_NVIDIA_API_KEY is not set; no answer evaluation was run",
+            }
+        generator = build_generator(settings)
+    elif settings.anthropic_api_key:
+        generator = build_generator(settings.model_copy(update={"generator_provider": "anthropic"}))
+    else:
         return {
             "status": "blocked",
-            "reason": "CITERAG_ANTHROPIC_API_KEY is not set; no answer evaluation was run",
+            "reason": "Neither CITERAG_NVIDIA_API_KEY nor CITERAG_ANTHROPIC_API_KEY is set",
         }
 
-    generator = build_generator(settings.model_copy(update={"generator_provider": "anthropic"}))
     answer_service = AnswerService(
         retrieval=retrieval,
         generator=generator,

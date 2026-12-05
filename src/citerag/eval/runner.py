@@ -378,14 +378,16 @@ def _markdown(report: dict[str, Any], config: EvalConfig) -> str:
 
 async def run_eval(config_path: Path, *, tier2: bool = False, use_baseline: bool = True) -> int:
     config = EvalConfig.load(config_path)
-    settings = Settings(
-        auth_required=False,
-        database_url=config.database_url,
-        pricing_path=ROOT / config.pricing,
-        embedding_provider="local",
-        reranker_provider="cross_encoder",
-        generator_provider="fake",
-        log_level="WARNING",
+    base = Settings(auth_required=False)
+    settings = base.model_copy(
+        update={
+            "database_url": config.database_url,
+            "pricing_path": ROOT / config.pricing,
+            "embedding_provider": "local",
+            "reranker_provider": "cross_encoder",
+            "generator_provider": base.generator_provider if tier2 else "fake",
+            "log_level": "WARNING",
+        }
     )
     questions = load_questions(ROOT / config.golden_set)
     database = Database(create_engine(settings))
@@ -434,7 +436,7 @@ async def run_eval(config_path: Path, *, tier2: bool = False, use_baseline: bool
             "providers": {
                 "embeddings": embeddings.model_name,
                 "reranker": reranker.name,
-                "generator": "anthropic" if tier2 else "fake",
+                "generator": settings.generator_provider if tier2 else "fake",
             },
             "retrieval": retrieval,
             "latency": latency,

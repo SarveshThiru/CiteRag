@@ -8,7 +8,7 @@ from citerag.settings import Settings
 
 def test_auth_required_needs_hashes() -> None:
     with pytest.raises(ValidationError):
-        Settings(embedding_provider="fake")
+        Settings(auth_required=True, api_key_hashes="", embedding_provider="fake")
 
 
 def test_valid_hash_and_constant_time_lookup() -> None:

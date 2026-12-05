@@ -50,7 +50,7 @@ two signals are complementary rather than redundant.
 
 A bi-encoder retrieves broadly but scores query and document independently. A cross-encoder
 scores the pair jointly and fixes ordering errors in the top 30. The price is latency: on
-the reference CPU, reranking dominates the request at p95 ≈ 2.44 s of a 2.51 s total. The
+the reference CPU, reranking dominates the request at p95 ≈ 2.44 s of a 2.52 s total. The
 3 s p95 gate is therefore mostly a reranker budget. If latency were tighter, options are
 smaller `rerank_n`, a distilled model, batching, or GPU inference — each is a measurable
 tradeoff, not a guess.
@@ -110,6 +110,6 @@ problem rather than an application rewrite.
 - 320 documents, 1,869 fixed + 2,338 semantic chunks, 384-d embeddings, HNSW cosine.
 - Dev: fixed hybrid+rerank recall@5 0.962 / MRR 0.828; semantic 1.000 / 0.888.
 - Held-out: hybrid+rerank recall@5 1.000 on both vs 0.923 dense-only.
-- p95 2,512 ms over 200 warm requests; rerank stage p95 2,445 ms.
+- p95 2,518 ms over 200 warm requests; rerank stage p95 2,443 ms.
 - Retrieval cost per 1,000 queries: $0.0000 with local embeddings.
 - Tier-2: BLOCKED without `ANTHROPIC_API_KEY`; no answer-quality numbers claimed.
